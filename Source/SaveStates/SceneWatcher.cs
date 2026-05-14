@@ -49,7 +49,12 @@ namespace DebugMod
                 if (lsi != null)
                     lsi.activeSceneWhenLoaded = GameManager.instance.sceneName;
             };
-            USceneManager.sceneUnloaded += s => scenes.RemoveAt(scenes.FindIndex(d => d.name == s.name));
+            USceneManager.sceneUnloaded += s =>
+            {
+                var index = scenes.FindIndex(d => d.name == s.name);
+                if (index == -1) return;
+                scenes.RemoveAt(index);
+            };
         }
         
         public class LoadedSceneInfo
