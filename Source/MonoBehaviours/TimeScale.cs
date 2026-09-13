@@ -73,15 +73,32 @@ namespace DebugMod.MonoBehaviours
          {
              yield return orig(self);
 
+             _lastRawTimeScale = 1f;
              TimeController.GenericTimeScale = DebugMod.CurrentTimeScale;
          }
+
+         // Vanilla GameManager.SetTimeScale(float) uses timeSlowedCount to stop overlapping hit-pauses
+         // (e.g. taking damage while parrying/nail-clashing) from stomping on each other: while more than
+         // one is active it clamps the newly requested value against the last requested value via
+         // TimeController.GenericTimeScale, since in vanilla that field always holds the last raw value
+         // that was requested.
+         // Here GenericTimeScale instead always holds newTimeScale * CurrentTimeScale (it's the actual
+         // applied scale), so comparing the incoming raw newTimeScale against it mixes scaled and unscaled
+         // units. Whenever hit-pauses overlap, that mismatch could clamp to an already-scaled value and
+         // then scale it again, corrupting the timescale instead of cleanly restoring it. Track the last
+         // raw (unscaled) value ourselves so the clamp stays in vanilla's units, and only apply
+         // CurrentTimeScale once, at the end.
+         private float _lastRawTimeScale = 1f;
 
          private void GameManager_SetTimeScale_1(On.GameManager.orig_SetTimeScale_float orig, GameManager self, float newTimeScale)
          {
              if (ReflectionHelper.GetField<GameManager, int>(self, "timeSlowedCount") > 1)
-                 newTimeScale = Math.Min(newTimeScale, TimeController.GenericTimeScale);
-            
-             TimeController.GenericTimeScale = (newTimeScale <= 0.01f ? 0f : newTimeScale) * DebugMod.CurrentTimeScale;
+                 newTimeScale = Math.Min(newTimeScale, _lastRawTimeScale);
+
+             newTimeScale = newTimeScale <= 0.01f ? 0f : newTimeScale;
+             _lastRawTimeScale = newTimeScale;
+
+             TimeController.GenericTimeScale = newTimeScale * DebugMod.CurrentTimeScale;
          }
     }
 }
