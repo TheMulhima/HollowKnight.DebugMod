@@ -64,6 +64,9 @@ namespace DebugMod
             bool wasTimeScaleActive = DebugMod.TimeScaleActive;
             Time.timeScale = Time.timeScale = Mathf.Round(Time.timeScale * 10 - 1f) / 10f;
             DebugMod.CurrentTimeScale = Time.timeScale;
+            // Keep TimeController.GenericTimeScale in sync so the next hit-pause (damage/parry) ramps
+            // from the value we just set instead of a stale one - see TimeScale.GameManager_SetTimeScale_1.
+            TimeController.GenericTimeScale = DebugMod.CurrentTimeScale;
 
             DebugMod.TimeScaleActive = Math.Abs(DebugMod.CurrentTimeScale - 1f) > Mathf.Epsilon;
 
@@ -96,6 +99,9 @@ namespace DebugMod
             bool wasTimeScaleActive = DebugMod.TimeScaleActive;
             Time.timeScale = Time.timeScale = Mathf.Round(Time.timeScale * 10 + 1f) / 10f;
             DebugMod.CurrentTimeScale = Time.timeScale;
+            // Keep TimeController.GenericTimeScale in sync so the next hit-pause (damage/parry) ramps
+            // from the value we just set instead of a stale one - see TimeScale.GameManager_SetTimeScale_1.
+            TimeController.GenericTimeScale = DebugMod.CurrentTimeScale;
 
             DebugMod.TimeScaleActive = Math.Abs(DebugMod.CurrentTimeScale - 1f) > Mathf.Epsilon;
 
