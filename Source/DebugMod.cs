@@ -268,7 +268,7 @@ namespace DebugMod
                 {
                     byte[] bytes = new byte[stream.Length];
                     stream.Read(bytes, 0, bytes.Length);
-                    RealTitle_texture.LoadImage(bytes, false);
+                    typeof(ImageConversion).GetMethod("LoadImage", new Type[] { typeof(Texture2D), typeof(byte[]), typeof(bool) }).Invoke(null, new object[] { RealTitle_texture, bytes, false });
                     RealTitle_texture.name = "SilkNever";
                 }
 
@@ -353,9 +353,9 @@ namespace DebugMod
             return CurrentHazardCoro;
         }
 
-        public static IEnumerator OnInvulnerable(On.HeroController.orig_Invulnerable orig, HeroController self, float duration)
+        public static IEnumerator OnInvulnerable(On.HeroController.orig_Invulnerable orig, HeroController self)
         {
-            CurrentInvulnCoro = orig(self, duration);
+            CurrentInvulnCoro = orig(self);
             return CurrentInvulnCoro;
         }
         private void NewCharacter() => LoadCharacter(null);
